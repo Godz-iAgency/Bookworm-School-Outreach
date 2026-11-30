@@ -64,7 +64,7 @@ const statuses=['Not contacted','Called','Connected','Follow-up','Meeting booked
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function get(i){return state[i]||{status:'Not contacted',date:'',notes:''}}
-function save(){localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='Saved just now · this browser'}
+function save(){localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='Saved just now · this browser';if(typeof syncToSheet==='function'&&sheetUrl)syncToSheet()}
 function render(){
  const q=$('search').value.toLowerCase(), sf=$('statusFilter').value, af=$('areaFilter').value;
  const shown=schools.map((s,i)=>({...s,i,...get(i)})).filter(s=>(!q||[s.school,s.area,s.grades,s.ask,s.phone,s.other].join(' ').toLowerCase().includes(q))&&(!sf||s.status===sf)&&(!af||s.area===af));
