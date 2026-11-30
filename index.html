@@ -16,7 +16,30 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 50px}.stats{display:grid;g
 <body>
 <header><div class="eyebrow">Bookworm · Austin, Texas</div><h1>School Outreach</h1><div class="sub">Your private-school calling workspace · 50 prospects</div></header>
 <main>
-<section class="stats">
+<section class="panel" style="padding:18px;margin-bottom:16px">
+<h2 style="font-size:19px;margin:0 0 12px">Your call scripts</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+<div style="padding:14px;background:#f7f9fc;border-radius:9px"><b>1. Receptionist / Secretary</b><p id="receptionScript" style="white-space:pre-line;font-size:13px;line-height:1.6">Good morning. My name is Christopher Downer. I am the founder of GODZ-i Agency here in Austin, Texas.
+
+I have developed an educational programme focused on personal development called Bookworm, and I am exploring opportunities to introduce it into private schools in the Austin area.
+
+Could you direct me to the person responsible for academic programmes or student development?</p><button class="copyText" data-target="receptionScript">Copy receptionist script</button></div>
+<div style="padding:14px;background:#f7f9fc;border-radius:9px"><b>2. Decision-maker</b><p id="decisionScript" style="white-space:pre-line;font-size:13px;line-height:1.6">Good morning. My name is Christopher Downer. I am the founder of GODZ-i Agency here in Austin, Texas.
+
+I have developed an educational programme focused on personal development called Bookworm, and I am exploring opportunities to introduce it into private schools in the Austin area.
+
+The idea is to introduce students to practical subjects such as sales, negotiation, human nature, financial literacy, business, entrepreneurship and psychology.
+
+I believe exposing young people to these subjects from an early age, while they are still in school, can help broaden their thinking, develop their understanding and give them practical knowledge they can use throughout the rest of their lives.
+
+I wanted to reach out to introduce the concept and get your perspective.
+
+Would that be something you would be interested in discussing further?</p><button class="copyText" data-target="decisionScript">Copy decision-maker script</button></div>
+</div></section>
+<section class="panel" style="padding:18px;margin-bottom:16px">
+<div style="font-weight:700">Google Sheets connection</div><p class="hint">Paste the Web App URL after deploying the included Google Apps Script. The tracker can then load and sync call outcomes, follow-up dates and notes.</p>
+<div class="toolbar"><input id="sheetsEndpoint" type="url" placeholder="Google Apps Script Web App URL"><button id="saveSheets" class="primary">Connect Google Sheets</button><button id="syncSheets">Sync now</button><span id="sheetsStatus" class="tag">Not connected</span></div>
+</section><section class="stats">
 <div class="stat"><small>Total schools</small><strong id="total">50</strong></div>
 <div class="stat"><small>Not contacted</small><strong id="newCount">50</strong></div>
 <div class="stat"><small>In progress</small><strong id="activeCount">0</strong></div>
@@ -57,5 +80,14 @@ $('rows').addEventListener('input',e=>{const el=e.target;if(el.dataset.i===undef
 ['search','statusFilter','areaFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
 $('export').onclick=()=>{const head=['School','Area','Grades','Primary Phone','Other Phone Numbers','Ask For','Status','Next Follow-up','Call Notes'];const rows=schools.map((s,i)=>{const v=get(i);return [s.school,s.area,s.grades,s.phone,s.other,s.ask,v.status,v.date,v.notes]});const out=[head,...rows].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download='bookworm-school-outreach-tracker.csv';a.click();URL.revokeObjectURL(a.href)};
 $('reset').onclick=()=>{if(confirm('Clear all call statuses, follow-up dates, and notes saved in this browser?')){state={};save();render()}};
+
+const sheetKey='bookwormSheetsWebApp';
+let sheetUrl=localStorage.getItem(sheetKey)||'';
+if(sheetUrl){document.getElementById('sheetsEndpoint').value=sheetUrl;document.getElementById('sheetsStatus').textContent='URL saved';}
+document.querySelectorAll('.copyText').forEach(function(btn){btn.addEventListener('click',function(){var value=document.getElementById(btn.dataset.target).innerText;navigator.clipboard.writeText(value).then(function(){var old=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=old;},1200);});});});
+function syncToSheet(){if(!sheetUrl){document.getElementById('sheetsStatus').textContent='Connect first';return;}var records=schools.map(function(s,i){var v=get(i);return {school:s.school,area:s.area,grades:s.grades,phone:s.phone,other:s.other,ask:s.ask,status:v.status,date:v.date,notes:v.notes};});fetch(sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',records:records})});document.getElementById('sheetsStatus').textContent='Sync request sent';}
+document.getElementById('saveSheets').addEventListener('click',function(){sheetUrl=document.getElementById('sheetsEndpoint').value.trim();if(!sheetUrl)return;localStorage.setItem(sheetKey,sheetUrl);document.getElementById('sheetsStatus').textContent='URL saved';syncToSheet();});
+document.getElementById('syncSheets').addEventListener('click',syncToSheet);
+
 render();
 </script></body></html>
