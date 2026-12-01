@@ -32,3 +32,19 @@ The connector writes the current 50-school outreach records to a tab named `Outr
 
 ## Hosting on Vercel
 Import `Godz-iAgency/Bookworm-School-Outreach` from GitHub into Vercel. This is a static HTML project; no build command is required and the output directory is the repository root.
+
+## Verified research (2026-11-30)
+
+`data/austin-private-schools-verified.csv` is the researched school list: the 50 schools in
+`data/bookworm-austin-50-phone-outreach.csv`, each checked against the school's own website, plus
+candidate schools found by research (73 records). Every record is in one of three groups: Qualified Lead,
+Research Queue or Excluded, with the reason recorded. No record was removed. Source URLs and the
+verified date are on each row. `data/strategic-contacts.csv` holds industry contacts (Laura Colangelo,
+Texas Private Schools Association) who are kept apart from the school leads.
+
+Driving time is a typical no-traffic estimate from downtown Austin; rush hour will be longer.
+
+The working copy of this data now lives in the GODZ-i Command Center (CRM, Schools) and the same
+Google Sheet. The Apps Script in `google-apps-script/Code.gs` overwrites the whole sheet on save and
+accepts anonymous writes, so do not deploy it.
+
